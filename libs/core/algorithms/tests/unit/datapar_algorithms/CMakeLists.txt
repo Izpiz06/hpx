@@ -28,6 +28,10 @@ if(HPX_WITH_DATAPAR)
       equal_binary_datapar
       equal_datapar
       equal_mismatch_kernel_datapar
+      exceptions_compare_datapar
+      exceptions_datapar
+      exceptions_modify_datapar
+      exceptions_numeric_datapar
       fill_datapar
       fill_kernel_datapar
       algorithms_backend_datapar
@@ -95,6 +99,7 @@ if(HPX_WITH_DATAPAR)
       search_datapar
       search_kernel_datapar
       search_n_datapar
+      set_intersection_datapar
       swap_ranges_datapar
       simd_safe_comparisons_datapar
       transform_binary_datapar

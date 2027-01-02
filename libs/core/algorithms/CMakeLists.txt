@@ -109,6 +109,7 @@ set(algorithms_headers
     hpx/parallel/algorithms/push_heap.hpp
     hpx/parallel/algorithms/radix_sort.hpp
     hpx/parallel/algorithms/reduce_by_key.hpp
+    hpx/parallel/algorithms/scan_by_key.hpp
     hpx/parallel/algorithms/reduce.hpp
     hpx/parallel/algorithms/reduce_deterministic.hpp
     hpx/parallel/algorithms/remove_copy.hpp
@@ -367,6 +368,7 @@ add_hpx_module(
     hpx_thread_support
     hpx_threading_base
     hpx_timing
+    hpx_topology
     hpx_tracing
     hpx_type_support
     hpx_util

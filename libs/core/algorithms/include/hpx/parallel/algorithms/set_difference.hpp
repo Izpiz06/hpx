@@ -21,8 +21,8 @@ namespace hpx {
     /// [first2, last2). This algorithm expects both input ranges to be sorted
     /// with the given binary predicate \a pred. Executed according to the policy.
     ///
-    /// \note   Complexity: At most 2*(N1 + N2 - 1) comparisons, where \a N1 is
-    ///         the length of the first sequence and \a N2 is the length of the
+    /// \note   Complexity: O(N1 + N2) comparisons, where \a N1 is the
+    ///         length of the first sequence and \a N2 is the length of the
     ///         second sequence.
     ///
     /// Equivalent elements are treated individually, that is, if some element

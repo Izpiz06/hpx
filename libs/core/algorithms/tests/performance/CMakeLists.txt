@@ -19,6 +19,7 @@ set(benchmarks
     benchmark_partial_sort
     benchmark_partial_sort_parallel
     benchmark_partition
+    benchmark_includes
     benchmark_partition_copy
     benchmark_radix_sort
     benchmark_reduce_deterministic
@@ -37,6 +38,10 @@ set(benchmarks
     transform_reduce_scaling
 )
 
+set(benchmark_includes_PARAMETERS THREADS_PER_LOCALITY 1 ARGS --size=1024
+                                  --iterations=1
+)
+
 if(HPX_WITH_DATAPAR)
   list(
     APPEND
@@ -47,6 +52,10 @@ if(HPX_WITH_DATAPAR)
     benchmark_lexicographical_compare
     benchmark_is_sorted
     benchmark_datapar_algorithms
+    benchmark_set_intersection
+  )
+  set(benchmark_set_intersection_PARAMETERS THREADS_PER_LOCALITY 1 ARGS
+                                            --size=1024 --iterations=1
   )
   # only to see that it runs (the driver is benchmark_datapar_algorithms.hpp,
   # which other libraries use with their executors as well)

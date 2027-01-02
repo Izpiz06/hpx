@@ -72,6 +72,7 @@ set(tests
     for_loop_reduction
     for_loop_reduction_async
     for_loop_strided
+    for_loop_strided_chunk_size
     generate
     generaten
     heap_operations
@@ -79,6 +80,7 @@ set(tests
     is_heap_until
     iota
     includes
+    includes_adaptive
     inclusive_scan
     inclusive_scan_exception
     inplace_merge
@@ -142,6 +144,7 @@ set(tests
     shift_parts
     shift_right
     sort
+    scan_by_key
     sort_by_key
     sort_paths
     sort_exceptions

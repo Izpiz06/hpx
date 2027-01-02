@@ -49,6 +49,22 @@ namespace hpx::parallel::util::detail {
         }
     };
 
+    // Makes the result of a loop after all its chunks have ended. It has a name
+    // so that a scheduler whose work runs elsewhere can tell it from a function
+    // of the application.
+    HPX_CXX_CORE_EXPORT template <typename F, typename FwdIter>
+    struct foreach_result
+    {
+        F f;
+        FwdIter last;
+
+        // by value: what f returns may refer to last
+        constexpr auto operator()()
+        {
+            return HPX_INVOKE(f, HPX_MOVE(last));
+        }
+    };
+
     // Takes the policy by value: its executor is rebound to the cores the
     // shape gets.
     HPX_CXX_CORE_EXPORT template <typename ChunkResult, typename ExPolicy,
@@ -212,14 +228,14 @@ namespace hpx::parallel::util::detail {
     ///////////////////////////////////////////////////////////////////////
     // The static partitioner simply spawns one chunk of iterations for
     // each available core.
-    HPX_CXX_CORE_EXPORT template <typename ExPolicy, typename Result>
+    HPX_CXX_CORE_EXPORT template <typename ExPolicy, typename Result,
+        typename Handler = detail::handle_local_exceptions<ExPolicy>>
     struct foreach_static_partitioner
     {
         using parameters_type = typename ExPolicy::executor_parameters_type;
         using executor_type = typename ExPolicy::executor_type;
 
-        using handle_local_exceptions =
-            detail::handle_local_exceptions<ExPolicy>;
+        using handle_local_exceptions = Handler;
 
         template <typename ExPolicy_, typename FwdIter, typename F1,
             typename F2, typename ReShape = default_reshape>
@@ -303,9 +319,8 @@ namespace hpx::parallel::util::detail {
                 // the predecessor sender could be exposing zero or more
                 // value types
                 return ex::then(HPX_FORWARD(Items, items),
-                    [f = HPX_FORWARD(F, f), last = HPX_MOVE(last)]() mutable {
-                        return HPX_INVOKE(f, HPX_MOVE(last));
-                    });
+                    foreach_result<std::decay_t<F>, FwdIter>{
+                        HPX_FORWARD(F, f), HPX_MOVE(last)});
             }
             else
             {
@@ -325,7 +340,8 @@ namespace hpx::parallel::util::detail {
     };
 
     ///////////////////////////////////////////////////////////////////////
-    HPX_CXX_CORE_EXPORT template <typename ExPolicy, typename Result>
+    HPX_CXX_CORE_EXPORT template <typename ExPolicy, typename Result,
+        typename Handler = detail::handle_local_exceptions<ExPolicy>>
     struct foreach_task_static_partitioner
     {
         using parameters_type = typename ExPolicy::executor_parameters_type;
@@ -334,8 +350,7 @@ namespace hpx::parallel::util::detail {
         using scoped_executor_parameters =
             detail::scoped_executor_parameters<parameters_type, executor_type>;
 
-        using handle_local_exceptions =
-            detail::handle_local_exceptions<ExPolicy>;
+        using handle_local_exceptions = Handler;
 
         template <typename ExPolicy_, typename FwdIter, typename F1,
             typename F2, typename ReShape = default_reshape>
@@ -478,11 +493,15 @@ namespace hpx::parallel::util {
     ///////////////////////////////////////////////////////////////////////////
     // ExPolicy: execution policy
     // Result:   intermediate result type of first step (default: void)
-    HPX_CXX_CORE_EXPORT template <typename ExPolicy, typename Result = void>
+    // Handler:  what happens to the exceptions thrown by the parts
+    HPX_CXX_CORE_EXPORT template <typename ExPolicy, typename Result = void,
+        typename Handler =
+            detail::handle_local_exceptions<std::decay_t<ExPolicy>>>
     struct foreach_partitioner
       : detail::select_partitioner<std::decay_t<ExPolicy>,
             detail::foreach_static_partitioner,
-            detail::foreach_task_static_partitioner>::template apply<Result>
+            detail::foreach_task_static_partitioner>::template apply<Result,
+            Handler>
     {
     };
 }    // namespace hpx::parallel::util
