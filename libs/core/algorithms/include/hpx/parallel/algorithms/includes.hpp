@@ -302,8 +302,9 @@ namespace hpx::parallel {
                               Proj1, Proj2>())
             {
                 // Select once per scan, including for parallel chunks.
+                // Native measurements put the x86 crossover near 6:1.
                 if (first1 != last1 && first2 != last2 &&
-                    (last1 - first1) / 16 >= last2 - first2)
+                    (last1 - first1) / 6 >= last2 - first2)
                 {
                     return includes_skip_prefixes(first1, last1, first2, last2);
                 }

@@ -55,8 +55,8 @@ void run(std::size_t size, int iterations, bool parallel)
 {
     for (std::string_view workload : {"sparse", "interleaved", "overlap",
              "duplicates", "clustered", "skewed", "late-miss", "early-miss",
-             "random2", "random8", "random16", "random32", "random64",
-             "search-boundary-below", "search-boundary-above"})
+             "random2", "random4", "random6", "random8", "random16", "random32",
+             "random64", "search-boundary-below", "search-boundary-above"})
     {
         std::vector<T> left(size), right;
         std::mt19937 generator(9214);

@@ -46,20 +46,28 @@ void test_adaptive(Policy policy)
         left[i] = static_cast<std::int32_t>(2 * (i / 37));
     }
 
-    for (std::size_t ratio : {8, 15, 16, 17, 32, 64, 128})
-    {
+    auto const test_ratio = [&](values const& superset, std::size_t ratio) {
         values right;
-        for (std::size_t i = 0; i < left.size(); i += ratio)
+        for (std::size_t i = 0; i < superset.size(); i += ratio)
         {
-            right.push_back(left[i]);
+            right.push_back(superset[i]);
         }
-        test_ranges(policy, left, right);
+        test_ranges(policy, superset, right);
         right.front() = -1;
-        test_ranges(policy, left, right);
+        test_ranges(policy, superset, right);
         right.front() = 0;
-        right.back() = left.back() + 1;
-        test_ranges(policy, left, right);
-    }
+        right.back() = superset.back() + 1;
+        test_ranges(policy, superset, right);
+    };
+
+    for (std::size_t ratio : {8, 15, 16, 17, 32, 64, 128})
+        test_ratio(left, ratio);
+
+    // The prefix length is divisible by 5, 6 and 7, so the generated
+    // subset sizes exercise the exact ratios around the gate.
+    values const threshold_left(left.begin(), left.begin() + 4200);
+    for (std::size_t ratio : {5, 6, 7})
+        test_ratio(threshold_left, ratio);
 
     // Long equal-key runs cross the fixed chunk boundaries. The longer
     // subset is smaller than the superset, but asks for too many copies.
