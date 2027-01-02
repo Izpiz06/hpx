@@ -443,12 +443,15 @@ namespace hpx::parallel::detail {
 
         // The first use of a large buffer takes longer than running the
         // operation twice, unless the comparison is known to be expensive (see
-        // hpx::large_task). For numbers a buffer that stays in the caches is the
-        // fastest.
+        // hpx::large_task): its own size counts as well, as that of an iteration
+        // is unknown if the time it takes to read an element is. For numbers a
+        // buffer that stays in the caches is the fastest.
         std::size_t const max_results = Operation::max_results(len1, len2);
         bool const run_twice = copy_in_parallel &&
             buffer_traits::may_run_twice &&
             size.size <= hpx::threads::task_size::nano &&
+            hpx::traits::get_task_size<std::decay_t<F>>::call(f) <=
+                hpx::threads::task_size::nano &&
             (!std::is_scalar_v<typename buffer_traits::value_type> ||
                 max_results > last_level_cache_size() / sizeof(buffer_type));
         std::shared_ptr<buffer_type[]> buffer(

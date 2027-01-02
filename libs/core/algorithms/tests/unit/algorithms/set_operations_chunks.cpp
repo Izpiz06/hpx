@@ -391,6 +391,39 @@ void test_exceptions(Policy const& policy)
     test([&] { run(policy(hpx::execution::task)).get(); });
 }
 
+// A comparison marked as expensive isn't called a second time to write the
+// results, whatever is known about the elements it is called with.
+template <typename Policy>
+void test_large_task(Policy const& policy)
+{
+    auto const a = make_input<item>(10000, 5000);
+    auto const b = make_input<item>(10000, 5000);
+    std::vector<item> result(a.size() + b.size());
+
+    std::atomic<std::size_t> calls(0);
+    auto const less = [&](item const& x, item const& y) {
+        ++calls;
+        return x < y;
+    };
+    std::set_union(
+        a.begin(), a.end(), b.begin(), b.end(), result.begin(), less);
+    std::size_t const expected = calls;
+
+    auto const test = [&](auto const& r1, auto const& r2) {
+        calls = 0;
+        hpx::set_union(policy, r1.begin(), r1.end(), r2.begin(), r2.end(),
+            result.begin(), hpx::large_task(less));
+
+        // (the chunks also search for their first elements)
+        HPX_TEST_LT(calls.load(), expected + expected / 2);
+    };
+    test(a, b);
+
+    // reading an element may take any time
+    auto const copy = [](item const& x) { return x; };
+    test(std::views::transform(a, copy), std::views::transform(b, copy));
+}
+
 template <typename Executor>
 void test_executor(Executor const& exec)
 {
@@ -412,6 +445,7 @@ void test_executor(Executor const& exec)
     test_large_inputs(policy);
     test_exceptions<int>(policy.with(ex::static_chunk_size(97)));
     test_exceptions<item>(policy.with(ex::static_chunk_size(97)));
+    test_large_task(policy.with(ex::static_chunk_size(1000)));
 
     if (hpx::get_num_worker_threads() > 1)
     {

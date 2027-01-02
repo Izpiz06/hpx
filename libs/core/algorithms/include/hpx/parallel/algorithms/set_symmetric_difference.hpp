@@ -23,8 +23,8 @@ namespace hpx {
     /// algorithm expects both input ranges to be sorted with the given binary
     /// predicate \a pred. Executed according to the policy.
     ///
-    /// \note   Complexity: At most 2*(N1 + N2 - 1) comparisons, where \a N1 is
-    ///         the length of the first sequence and \a N2 is the length of the
+    /// \note   Complexity: O(N1 + N2) comparisons, where \a N1 is the
+    ///         length of the first sequence and \a N2 is the length of the
     ///         second sequence.
     ///
     /// If some element is found \a m times in [first1, last1) and \a n times
